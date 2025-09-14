@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusAI - Intelligent Futering The World</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --accent-color: #4f46e5;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: var(--bg-white);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-header p {
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        .sidebar-stats {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+        }
+
+        .menu-section {
+            margin-bottom: 24px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            opacity: 0.7;
+            margin-bottom: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-item.active {
+            background: var(--secondary-gradient);
+        }
+
+        .menu-icon {
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-light);
+        }
+
+        .header {
+            background: var(--bg-white);
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 32px;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 12px;
+            flex-shrink: 0;
+        }
+
+        .bot-avatar {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        .user-avatar {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 65%;
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message.bot .message-content {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message.user .message-content {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 8px;
+        }
+
+        .typing-indicator {
+            display: none;
+            margin-left: 52px;
+            margin-bottom: 20px;
+        }
+
+        .typing-content {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-4px); }
+        }
+
+        .quick-suggestions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .suggestion-chip {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .suggestion-chip:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .input-container {
+            background: var(--bg-white);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--accent-color);
+        }
+
+        .message-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 12px 16px;
+            font-size: 14px;
+            border-radius: 20px;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+            padding-right: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .action-btn:hover {
+            background: #3730a3;
+            transform: scale(1.05);
+        }
+
+        .action-btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .info-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .info-card-icon {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .info-card-title {
+            font-weight: 600;
+            color: #0369a1;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            padding: 4px 0;
+            font-size: 13px;
+        }
+
+        .info-list li::before {
+            content: "→";
+            margin-right: 8px;
+            color: var(--accent-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background: var(--bg-light);
+            font-weight: 600;
+        }
+
+        .search-results {
+            background: var(--bg-white);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .chat-container {
+                padding: 16px;
+            }
+            
+            .message-content {
+                max-width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>🎓 CampusAI EXPOLRE THE NEW WORLD</h1>
+                <p>Intelligent Campus Assistant</p>
+            </div>
+            
+            <div class="sidebar-stats">
+                <div class="stat-item">
+                    <span>Active Users</span>
+                    <span>1,24700</span>
+                </div>
+                <div class="stat-item">
+                    <span>Queries Today</span>
+                    <span>3,8920</span>
+                </div>
+                <div class="stat-item">
+                    <span>Accuracy</span>
+                    <span>98.59%</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-title">Quick Access</div>
+                    <div class="menu-item active" onclick="setCategory('general')">
+                        <span class="menu-icon">💬</span>
+                        <span>General conversation</span>
+                    </div>
+                    <div class="menu-item" onclick="setCategory('schedules')">
+                        <span class="menu-icon">📅</span>
+                        <span>Schedules</span>
+                    </div>
+                    <div class="menu-item" onclick="setCategory('facilities')">
+                        <span class="menu-icon">🏢</span>
+                        <span>Facilities</span>
+                    </div>
+                    <div class="menu-item" onclick="setCategory('dining')">
+                        <span class="menu-icon">🍽</span>
+                        <span>Dining</span>
+                    </div>
+                    <div class="menu-item" onclick="setCategory('library')">
+                        <span class="menu-icon">📚</span>
+                        <span>Library</span>
+                    </div>
+                    <div class="menu-item" onclick="setCategory('admin')">
+                        <span class="menu-icon">📋</span>
+                        <span>Administrations</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <div class="header-title">Campus Information Assistant</div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>AI Online project</span>
+                </div>
+            </div>
+            
+            <div class="chat-container">
+                <div class="messages-area" id="messagesArea">
+                    <div class="message bot">
+                        <div class="message-avatar bot-avatar">🤖</div>
+                        <div class="message-content">
+                            <div>Welcome to CampusAI! I'm your intelligent campus assistant powered by advanced AI.</div>
+                            <div class="info-card">
+                                <div class="info-card-header">
+                                    <span class="info-card-icon">>>🎯>></span>
+                                    <span class="info-card-title">How I Can Help</span>
+                                </div>
+                                <ul class="info-list">
+                                    <li>Academic schedules and important dates</li>
+                                    <li>Campus facilities and building information</li>
+                                    <li>Dining options and meal plans</li>
+                                    <li>Library services and study resources</li>
+                                    <li>Administrative procedures and requirements</li>
+                                    <li>Real-time campus updates and alerts</li>
+                                    <li>Experience the world of yours</li>
+                                </ul>
+                            </div>
+                            <div style="margin-top: 12px; font-size: 13px; color: #6b7280;">
+                                Try asking me something like "What's open for dinner tonight?" or "How do I register for classes?"
+                            </div>
+                            <div class="message-time">Just now it should be done</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-content">
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                        <span style="font-size: 12px; margin-left: 4px;">CampusAI is thinking...</span>
+                    </div>
+                </div>
+                
+                <div class="quick-suggestions">
+                    <div class="suggestion-chip" onclick="sendQuickMessage('What dining options are available today?')">
+                        🍽 Dining Today
+                    </div>
+                    <div class="suggestion-chip" onclick="sendQuickMessage('Show me library hours and services')">
+                        📚 Library Info
+                    </div>
+                    <div class="suggestion-chip" onclick="sendQuickMessage('Where is the Computer Science building?')">
+                        🏢 Find Buildings
+                    </div>
+                    <div class="suggestion-chip" onclick="sendQuickMessage('How do I apply for financial aid?')">
+                        💰 Financial Aid
+                    </div>
+                    <div class="suggestion-chip" onclick="sendQuickMessage('What are the semester dates?')">
+                        📅 Academic Calendar
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        class="message-input" 
+                        id="messageInput" 
+                        placeholder="Ask me anything about campus life..."
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="sendMessage()" id="sendBtn">
+                            ➤
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Campus Database with comprehensive information
+        const campusDatabase = {
+            schedules: {
+                academic_year: "2024-2025",
+                semesters: {
+                    fall_2024: {
+                        start: "August 28, 2024",
+                        end: "December 15, 2024",
+                        finals: "December 9-15, 2024",
+                        registration: "July 15 - August 20, 2024",
+                        add_drop: "August 28 - September 6, 2024"
+                    },
+                    spring_2025: {
+                        start: "January 15, 2025",
+                        end: "May 10, 2025",
+                        finals: "May 4-10, 2025",
+                        registration: "November 4 - January 10, 2025",
+                        add_drop: "January 15 - January 26, 2025"
+                    },
+                    summer_2025: {
+                        start: "May 20, 2025",
+                        end: "August 15, 2025",
+                        registration: "March 15 - May 15, 2025"
+                    }
+                },
+                class_periods: {
+                    morning: ["8:00-8:50 AM", "9:00-9:50 AM", "10:00-10:50 AM", "11:00-11:50 AM"],
+                    afternoon: ["12:00-12:50 PM", "1:00-1:50 PM", "2:00-2:50 PM", "3:00-3:50 PM", "4:00-4:50 PM"],
+                    evening: ["5:00-5:50 PM", "6:00-6:50 PM", "7:00-7:50 PM", "8:00-8:50 PM"]
+                },
+                holidays: [
+                    { name: "Labor Day", date: "September 2, 2024" },
+                    { name: "Thanksgiving Break", date: "November 25-29, 2024" },
+                    { name: "Winter Break", date: "December 16, 2024 - January 14, 2025" },
+                    { name: "Spring Break", date: "March 10-14, 2025" }
+                ]
+            },
+            
+            facilities: {
+                academic_buildings: [
+                    {
+                        name: "Science & Technology Center",
+                        code: "STC",
+                        location: "North Campus",
+                        floors: 5,
+                        hours: "6:00 AM - 11:00 PM",
+                        departments: ["Computer Science", "Biology", "Chemistry", "Physics"],
+                        amenities: ["Computer Labs", "Research Labs", "Study Rooms", "Café"],
+                        accessibility: "Full wheelchair access, elevators"
+                    },
+                    {
+                        name: "Business Administration Building",
+                        code: "BAB",
+                        location: "Central Campus",
+                        floors: 4,
+                        hours: "7:00 AM - 10:00 PM",
+                        departments: ["Business", "Economics", "Accounting", "Marketing"],
+                        amenities: ["Trading Floor Simulation", "Conference Rooms", "Auditorium"],
+                        accessibility: "Full wheelchair access"
+                    },
+                    {
+                        name: "Liberal Arts Hall",
+                        code: "LAH",
+                        location: "South Campus",
+                        floors: 3,
+                        hours: "8:00 AM - 9:00 PM",
+                        departments: ["English", "History", "Philosophy", "Art"],
+                        amenities: ["Art Studios", "Theater", "Language Lab"],
+                        accessibility: "Ramp access, elevator"
+                    },
+                    {
+                        name: "Engineering Complex",
+                        code: "ENG",
+                        location: "East Campus",
+                        floors: 6,
+                        hours: "24/7 (Card access required after 10 PM)",
+                        departments: ["Mechanical", "Electrical", "Civil", "Chemical"],
+                        amenities: ["Machine Shop", "CAD Lab", "Clean Room"],
+                        accessibility: "Full accessibility"
+                    }
+                ],
+                recreational: [
+                    {
+                        name: "Campus Recreation Center",
+                        hours: "5:00 AM - 11:00 PM (Mon-Fri), 7:00 AM - 9:00 PM (Weekends)",
+                        amenities: ["Fitness Equipment", "Indoor Pool", "Basketball Courts", "Rock Climbing Wall"],
+                        services: ["Personal Training", "Group Fitness Classes", "Equipment Rental"],
+                        membership: "Free for students, $30/month for staff"
+                    },
+                    {
+                        name: "Student Union Building",
+                        hours: "24/7",
+                        amenities: ["Game Room", "Bowling Alley", "Meeting Rooms", "Food Court"],
+                        services: ["Event Planning", "Club Activities", "Study Spaces"],
+                        notable: "Central hub for student activities"
+                    }
+                ],
+                housing: [
+                    {
+                        name: "Freshman Residence Halls",
+                        capacity: 800,
+                        room_types: ["Double", "Triple"],
+                        amenities: ["Laundry", "Common Kitchens", "Study Lounges"],
+                        cost: "$3,200/semester"
+                    },
+                    {
+                        name: "Upper Campus Apartments",
+                        capacity: 600,
+                        room_types: ["Single", "Double", "Suite"],
+                        amenities: ["Full Kitchen", "Living Room", "Private Bath"],
+                        cost: "$4,100/semester"
+                    }
+                ]
+            },
+            
+            dining: {
+                main_dining_hall: {
+                    name: "Campus Commons Dining Hall",
+                    location: "Student Union Building",
+                    capacity: 500,
+                    hours: {
+                        breakfast: "7:00 AM - 10:00 AM",
+                        lunch: "11:00 AM - 3:00 PM",
+                        dinner: "4:30 PM - 8:30 PM",
+                        weekend_brunch: "9:00 AM - 2:00 PM"
+                    },
+                    meal_plans: [
+                        { name: "Basic Plan", meals_per_week: 10, dining_dollars: 100, cost: "$2,400/semester" },
+                        { name: "Standard Plan", meals_per_week: 14, dining_dollars: 200, cost: "$2,800/semester" },
+                        { name: "Premium Plan", meals_per_week: 19, dining_dollars: 300, cost: "$3,200/semester" },
+                        { name: "Unlimited Plan", meals_per_week: "Unlimited", dining_dollars: 400, cost: "$3,600/semester" }
+                    ],
+                    dietary_options: ["Vegetarian", "Vegan", "Gluten-Free", "Halal", "Kosher"]
+                },
+                food_courts: [
+                    {
+                        name: "Quick Bites Food Court",
+                        location: "Student Union",
+                        hours: "10:00 AM - 10:00 PM",
+                        vendors: ["Subway", "Pizza Hut Express", "Starbucks", "Panda Express", "Salad Works"]
+                    },
+                    {
+                        name: "Library Café",
+                        location: "Main Library, 1st Floor",
+                        hours: "7:00 AM - 11:00 PM",
+                        offerings: ["Coffee", "Pastries", "Sandwiches", "Snacks"]
+                    },
+                    {
+                        name: "Late Night Eats",
+                        location: "Residence Hall Complex",
+                        hours: "8:00 PM - 2:00 AM",
+                        offerings: ["Pizza", "Wings", "Burgers", "Late night snacks"]
+                    }
+                ],
+                special_services: {
+                    catering: "Available for events and meetings",
+                    mobile_ordering: "Campus Eats app available",
+                    nutrition_info: "Available online and at dining locations"
+                }
+            },
+            
+            library: {
+                main_library: {
+                    name: "University Central Library",
+                    floors: 4,
+                    hours: {
+                        weekdays: "7:00 AM - 2:00 AM",
+                        fridays: "7:00 AM - 10:00 PM",
+                        saturdays: "9:00 AM - 10:00 PM",
+                        sundays: "10:00 AM - 2:00 AM",
+                        finals_week: "24/7"
+                    },
+                    collections: {
+                        books: 2500000,
+                        journals: 45000,
+                        digital_resources: 150000,
+                        special_collections: 25000
+                    },
+                    services: [
+                        "Research Consultation",
+                        "Interlibrary Loan",
+                        "Document Delivery",
+                        "Citation Management Training",
+                        "Digital Scholarship Support",
+                        "Thesis and Dissertation Support"
+                    ],
+                    facilities: {
+                        study_rooms: "42 group study rooms (reservable online)",
+                        quiet_zones: "Floors 3-4 are designated quiet study areas",
+                        collaborative_spaces: "Floor 1-2 allow group discussion",
+                        computer_lab: "50 computers available, plus 24-hour lab",
+                        printing: "B&W and color printing, scanning available"
+                    }
+                },
+                branch_libraries: [
+                    {
+                        name: "Science & Engineering Library",
+                        location: "Science & Technology Center",
+                        specialty: "STEM resources, technical databases",
+                        hours: "8:00 AM - 10:00 PM (Mon-Fri)"
+                    },
+                    {
+                        name: "Business Library",
+                        location: "Business Administration Building",
+                        specialty: "Business databases, market research",
+                        hours: "9:00 AM - 9:00 PM (Mon-Fri)"
+                    },
+                    {
+                        name: "Law Library",
+                        location: "Law Building",
+                        specialty: "Legal resources, case law databases",
+                        hours: "8:00 AM - 11:00 PM (Mon-Fri)"
+                    }
+                ],
+                digital_services: {
+                    online_catalog: "LibrarySearch - search all collections",
+                    databases: "Over 300 academic databases",
+                    ebooks: "Access to 150,000+ electronic books",
+                    research_guides: "Subject-specific research assistance",
+                    remote_access: "Off-campus access with student credentials"
+                }
+            },
+            
+            administration: {
+                registrar: {
+                    location: "Administration Building, Room 101",
+                    hours: "8:00 AM - 5:00 PM (Monday-Friday)",
+                    phone: "(555) 123-4567",
+                    email: "registrar@university.edu",
+                    services: [
+                        "Course Registration",
+                        "Transcript Requests",
+                        "Grade Reports",
+                        "Graduation Applications",
+                        "Enrollment Verification",
+                        "Name/Address Changes"
+                    ],
+                    important_dates: {
+                        registration_opens: "Priority registration begins 8 weeks before semester",
+                        add_drop_deadline: "First week of classes",
+                        withdrawal_deadline: "10th week of semester"
+                    }
+                },
+                financial_aid: {
+                    location: "Student Services Center, 2nd Floor",
+                    hours: "8:30 AM - 4:30 PM (Monday-Friday)",
+                    phone: "(555) 123-4568",
+                    email: "finaid@university.edu",
+                    services: [
+                        "FAFSA Processing",
+                        "Scholarship Applications",
+                        "Student Loan Counseling",
+                        "Work-Study Job Placement",
+                        "Emergency Financial Assistance",
+                        "Payment Plan Setup"
+                    ],
+                    deadlines:
